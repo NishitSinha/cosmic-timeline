@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Chronology of the Universe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --void-black: #000000;
+            --deep-space: #0a0a0f;
+            --planck-white: #fffef2;
+            --plasma-orange: #ff6b35;
+            --plasma-red: #e63946;
+            --stellar-gold: #ffd700;
+            --stellar-warm: #ffb347;
+            --degenerate-blue: #4a9eff;
+            --degenerate-purple: #9d4edd;
+            --dark-era: #1a1a2e;
+            --text-primary: #e8e6e3;
+            --text-secondary: #9a9a9a;
+            --font-display: 'Playfair Display', Georgia, serif;
+            --font-body: 'Cormorant Garamond', Georgia, serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            font-size: 20px;
+            line-height: 1.8;
+            color: var(--text-primary);
+            background: var(--void-black);
+            overflow-x: hidden;
+        }
+
+        /* Particle Canvas */
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Navigation */
+        .nav-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, transparent 100%);
+            transition: all 0.5s ease;
+        }
+
+        .nav-container.scrolled {
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(20px);
+        }
+
+        .nav-logo {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            font-weight: 400;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-primary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--stellar-gold);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--stellar-gold);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Time Indicator */
+        .time-indicator {
+            position: fixed;
+            right: 3rem;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .time-marker {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 0.5rem;
+            opacity: 0.5;
+        }
+
+        .time-marker:hover, .time-marker.active {
+            color: var(--stellar-gold);
+            opacity: 1;
+        }
+
+        .time-marker::before {
+            content: '';
+            display: block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            margin: 0 auto 0.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .time-marker:hover::before, .time-marker.active::before {
+            transform: scale(2);
+        }
+
+        .time-line {
+            width: 1px;
+            height: 200px;
+            background: linear-gradient(to bottom, 
+                var(--plasma-orange) 0%, 
+                var(--stellar-gold) 25%, 
+                var(--degenerate-blue) 75%, 
+                var(--dark-era) 100%);
+            opacity: 0.3;
+        }
+
+        /* Current Time Display */
+        .current-time-display {
+            position: fixed;
+            left: 3rem;
+            bottom: 3rem;
+            z-index: 100;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+        }
+
+        .current-time-display .time-value {
+            font-size: 1rem;
+            color: var(--stellar-gold);
+            display: block;
+            margin-top: 0.25rem;
+        }
+
+        .current-time-display .time-label {
+            text-transform: uppercase;
+            opacity: 0.7;
+        }
+
+        /* Scroll Progress */
+        .scroll-progress {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            background: linear-gradient(to right, var(--plasma-orange), var(--stellar-gold), var(--degenerate-blue));
+            z-index: 1000;
+            transition: width 0.1s linear;
+        }
+
+        /* Sections */
+        section {
+            min-height: 100vh;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6rem 3rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255,107,53,0.3) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            animation: pulse-glow 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.2); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-subtitle {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            color: var(--plasma-orange);
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fade-up 1s ease forwards 0.5s;
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(3rem, 8vw, 7rem);
+            font-weight: 400;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            animation: fade-up 1s ease forwards 0.8s;
+        }
+
+        .hero-title em {
+            font-style: italic;
+            color: var(--stellar-gold);
+        }
+
+        .hero-description {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            opacity: 0;
+            animation: fade-up 1s ease forwards 1.1s;
+        }
+
+        @keyframes fade-up {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 4rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            opacity: 0;
+            animation: fade-up 1s ease forwards 1.5s;
+        }
+
+        .scroll-indicator span {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+
+        .scroll-arrow {
+            width: 20px;
+            height: 30px;
+            border: 1px solid var(--text-secondary);
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .scroll-arrow::after {
+            content: '';
+            position: absolute;
+            top: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 8px;
+            background: var(--stellar-gold);
+            border-radius: 2px;
+            animation: scroll-bounce 1.5s ease-in-out infinite;
+        }
+
+        @keyframes scroll-bounce {
+            0%, 100% { top: 6px; opacity: 1; }
+            50% { top: 14px; opacity: 0.5; }
+        }
+
+        /* Era Sections */
+        .era-section {
+            min-height: 100vh;
+            padding: 8rem 3rem;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .era-content {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .era-number {
+            position: absolute;
+            top: -4rem;
+            right: 0;
+            font-family: var(--font-display);
+            font-size: 15rem;
+            font-weight: 700;
+            line-height: 1;
+            opacity: 0.05;
+            pointer-events: none;
+        }
+
+        .era-header {
+            margin-bottom: 4rem;
+        }
+
+        .era-badge {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            padding: 0.5rem 1.5rem;
+            border-radius: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .era-title {
+            font-family: var(--font-display);
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 400;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        .era-subtitle {
+            font-size: 1.2rem;
+            font-style: italic;
+            color: var(--text-secondary);
+        }
+
+        .era-timeline {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 1rem;
+            letter-spacing: 0.1em;
+        }
+
+        .era-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+        }
+
+        .era-description {
+            font-size: 1.15rem;
+            line-height: 1.9;
+            color: var(--text-primary);
+        }
+
+        .era-description p {
+            margin-bottom: 1.5rem;
+        }
+
+        .era-facts {
+            background: rgba(255,255,255,0.02);
+            border-radius: 1rem;
+            padding: 2rem;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .fact-item {
+            padding: 1.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .fact-item:last-child {
+            border-bottom: none;
+        }
+
+        .fact-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .fact-value {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            color: var(--stellar-gold);
+        }
+
+        /* Event Cards */
+        .event-cards {
+            margin-top: 4rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .event-card {
+            background: rgba(255,255,255,0.03);
+            border-radius: 0.75rem;
+            padding: 2rem;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.4s ease;
+            cursor: default;
+        }
+
+        .event-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255,215,0,0.3);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .event-time {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            color: var(--plasma-orange);
+            margin-bottom: 1rem;
+        }
+
+        .event-title {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .event-description {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* Planck Era Specific */
+        .planck-era {
+            background: radial-gradient(ellipse at center, rgba(255,107,53,0.1) 0%, transparent 70%);
+        }
+
+        .planck-era .era-badge {
+            background: rgba(255,107,53,0.2);
+            color: var(--plasma-orange);
+        }
+
+        .planck-era .era-number {
+            color: var(--plasma-orange);
+        }
+
+        .planck-visual {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 80%;
+            background: 
+                radial-gradient(circle at 30% 30%, rgba(255,107,53,0.2) 0%, transparent 50%),
+                radial-gradient(circle at 70% 60%, rgba(230,57,70,0.15) 0%, transparent 40%),
+                radial-gradient(circle at 50% 80%, rgba(255,179,71,0.1) 0%, transparent 30%);
+            animation: plasma-drift 8s ease-in-out infinite;
+        }
+
+        @keyframes plasma-drift {
+            0%, 100% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+            50% { transform: translate(-50%, -50%) rotate(5deg) scale(1.05); }
+        }
+
+        /* Primordial Era */
+        .primordial-era {
+            background: linear-gradient(to bottom, 
+                rgba(230,57,70,0.05) 0%, 
+                rgba(255,107,53,0.08) 50%,
+                rgba(255,179,71,0.05) 100%);
+        }
+
+        .primordial-era .era-badge {
+            background: rgba(230,57,70,0.2);
+            color: var(--plasma-red);
+        }
+
+        .primordial-era .era-number {
+            color: var(--plasma-red);
+        }
+
+        /* Stelliferous Era */
+        .stelliferous-era {
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(255,215,0,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 60%, rgba(255,179,71,0.05) 0%, transparent 40%);
+        }
+
+        .stelliferous-era .era-badge {
+            background: rgba(255,215,0,0.2);
+            color: var(--stellar-gold);
+        }
+
+        .stelliferous-era .era-number {
+            color: var(--stellar-gold);
+        }
+
+        .star-count {
+            font-family: var(--font-mono);
+            font-size: 4rem;
+            color: var(--stellar-gold);
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .star-count span {
+            display: block;
+            font-size: 1rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+
+        /* Degenerate Era */
+        .degenerate-era {
+            background: 
+                radial-gradient(ellipse at 80% 30%, rgba(74,158,255,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 20% 70%, rgba(157,78,221,0.05) 0%, transparent 40%);
+        }
+
+        .degenerate-era .era-badge {
+            background: rgba(74,158,255,0.2);
+            color: var(--degenerate-blue);
+        }
+
+        .degenerate-era .era-number {
+            color: var(--degenerate-blue);
+        }
+
+        .blackhole-visual {
+            width: 200px;
+            height: 200px;
+            margin: 2rem auto;
+            position: relative;
+        }
+
+        .blackhole-core {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background: #000;
+            border-radius: 50%;
+            box-shadow: 0 0 60px 20px rgba(74,158,255,0.3);
+        }
+
+        .blackhole-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150px;
+            height: 150px;
+            border: 2px solid rgba(74,158,255,0.3);
+            border-radius: 50%;
+            animation: ring-pulse 3s ease-in-out infinite;
+        }
+
+        .blackhole-ring:nth-child(2) {
+            width: 180px;
+            height: 180px;
+            animation-delay: 0.5s;
+        }
+
+        .blackhole-ring:nth-child(3) {
+            width: 120px;
+            height: 120px;
+            animation-delay: 1s;
+        }
+
+        @keyframes ring-pulse {
+            0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 0.6; transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        /* Dark Era */
+        .dark-era {
+            background: linear-gradient(to bottom, 
+                rgba(26,26,46,0.8) 0%, 
+                rgba(0,0,0,1) 100%);
+        }
+
+        .dark-era .era-badge {
+            background: rgba(100,100,120,0.3);
+            color: var(--text-secondary);
+        }
+
+        .dark-era .era-number {
+            color: var(--text-secondary);
+        }
+
+        .dark-era .era-title {
+            color: var(--text-secondary);
+        }
+
+        .void-visual {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, transparent 0%, rgba(0,0,0,1) 70%);
+            pointer-events: none;
+        }
+
+        /* Era Transitions */
+        .era-transition {
+            min-height: 50vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .transition-text {
+            font-family: var(--font-display);
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            font-style: italic;
+            text-align: center;
+            color: var(--text-secondary);
+            max-width: 700px;
+            padding: 2rem;
+        }
+
+        /* Full Width Sections */
+        .full-width {
+            width: 100%;
+            max-width: none;
+        }
+
+        /* Interactive Elements */
+        .interactive-timeline {
+            margin-top: 4rem;
+            padding: 2rem;
+            background: rgba(255,255,255,0.02);
+            border-radius: 1rem;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .timeline-title {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+        }
+
+        .timeline-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .timeline-btn {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: var(--text-secondary);
+            border-radius: 0.25rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-btn:hover, .timeline-btn.active {
+            background: rgba(255,215,0,0.1);
+            border-color: var(--stellar-gold);
+            color: var(--stellar-gold);
+        }
+
+        /* Scale Selector */
+        .scale-info {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .scale-info strong {
+            color: var(--stellar-gold);
+        }
+
+        /* Comparison Cards */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .comparison-card {
+            background: rgba(255,255,255,0.03);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .comparison-value {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            color: var(--stellar-gold);
+        }
+
+        .comparison-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 6rem 3rem;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+            z-index: 10;
+        }
+
+        .footer-text {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-style: italic;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        .footer-note {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            opacity: 0.6;
+            letter-spacing: 0.1em;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .era-body {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .time-indicator {
+                right: 1rem;
+            }
+
+            section, .era-section {
+                padding: 4rem 1.5rem;
+            }
+
+            .era-number {
+                font-size: 8rem;
+                top: -2rem;
+            }
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        /* Logarithmic Scale Visualization */
+        .log-scale-visual {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .log-marker {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            text-align: center;
+            position: relative;
+        }
+
+        .log-marker::after {
+            content: '';
+            position: absolute;
+            bottom: -1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1px;
+            height: 0.5rem;
+            background: rgba(255,255,255,0.2);
+        }
+
+        .log-marker span {
+            display: block;
+            font-size: 0.6rem;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles"></canvas>
+    
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <nav class="nav-container" id="navbar">
+        <div class="nav-logo">Cosmic Chronicle</div>
+        <ul class="nav-links">
+            <li><a href="#planck">Planck</a></li>
+            <li><a href="#primordial">Primordial</a></li>
+            <li><a href="#stelliferous">Stelliferous</a></li>
+            <li><a href="#degenerate">Degenerate</a></li>
+            <li><a href="#dark">Dark Era</a></li>
+        </ul>
+    </nav>
+
+    <div class="time-indicator">
+        <div class="time-line"></div>
+        <div class="time-marker active" data-era="hero">Now</div>
+        <div class="time-marker" data-era="planck">10⁻⁴³s</div>
+        <div class="time-marker" data-era="primordial">10⁻³²s</div>
+        <div class="time-marker" data-era="stelliferous">10⁶yrs</div>
+        <div class="time-marker" data-era="degenerate">10¹⁴yrs</div>
+        <div class="time-marker" data-era="dark">10⁴⁰yrs</div>
+    </div>
+
+    <div class="current-time-display">
+        <span class="time-label">Cosmic Time</span>
+        <span class="time-value" id="currentTime">13.8 Billion Years</span>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="hero-content">
+            <p class="hero-subtitle">From Nothing to Everything</p>
+            <h1 class="hero-title">The Chronology of<br>the <em>Universe</em></h1>
+            <p class="hero-description">
+                A journey through 10⁴³ seconds of cosmic evolution—from the first instant of existence to the theoretical end of time itself.
+            </p>
+        </div>
+        <div class="scroll-indicator">
+            <span>Begin the Journey</span>
+            <div class="scroll-arrow"></div>
+        </div>
+    </section>
+
+    <!-- Understanding Time -->
+    <section class="era-transition">
+        <div class="transition-text reveal">
+            <em>The scales of cosmic time are so vast that human intuition fails completely. 
+            One second after the Big Bang contains more events than all the seconds that have passed since stars first ignited.</em>
+        </div>
+    </section>
+
+    <!-- Logarithmic Scale Explanation -->
+    <section class="era-section" style="min-height: auto; padding: 4rem 3rem;">
+        <div class="era-content">
+            <div class="interactive-timeline reveal">
+                <div class="timeline-header">
+                    <h3 class="timeline-title">Understanding Cosmic Time</h3>
+                </div>
+                <p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 1rem;">
+                    The universe's history spans about 10⁶⁰ (a googol) seconds. If we used a ruler where 1 inch equals 1 second, 
+                    the journey would stretch 10⁵⁷ light-years—far beyond the observable universe. Instead, we use a 
+                    <strong style="color: var(--stellar-gold);">logarithmic scale</strong> where each step represents 10× more time.
+                </p>
+                <div class="log-scale-visual">
+                    <div class="log-marker" style="text-align: left;">1 second<br><span>10⁰</span></div>
+                    <div class="log-marker">1 minute<br><span>10²</span></div>
+                    <div class="log-marker">1 year<br><span>10⁷</span></div>
+                    <div class="log-marker">1 million years<br><span>10¹³</span></div>
+                    <div class="log-marker">1 billion years<br><span>10¹⁶</span></div>
+                    <div class="log-marker" style="text-align: right;">Present<br><span>10¹⁷</span></div>
+                </div>
+                <p class="scale-info">
+                    <strong>Notice:</strong> The first second of the universe gets as much space as the next 10 million years.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Planck Epoch -->
+    <section class="era-section planck-era" id="planck">
+        <div class="planck-visual"></div>
+        <div class="era-content">
+            <span class="era-number">01</span>
+            <div class="era-header reveal">
+                <span class="era-badge">10⁻⁴³ to 10⁻³⁶ seconds</span>
+                <h2 class="era-title">The Planck Epoch</h2>
+                <p class="era-subtitle">Where physics breaks down and nothing makes sense</p>
+                <p class="era-timeline">The first 10⁻⁴³ seconds of existence</p>
+            </div>
+            
+            <div class="era-body">
+                <div class="era-description reveal reveal-delay-1">
+                    <p>
+                        At this moment, <strong>time itself was born</strong>—but in a form we can barely describe. 
+                        The four fundamental forces (gravity, strong nuclear, weak nuclear, and electromagnetic) 
+                        were all merged into a single "superforce." Our understanding of physics simply doesn't apply here.
+                    </p>
+                    <p>
+                        The Planck length (10⁻³⁵ meters) and Planck time (10⁻⁴³ seconds) represent the smallest 
+                        measurable distances where space has meaning. Beyond this, we enter the realm of quantum gravity—
+                        a theory that doesn't yet exist.
+                    </p>
+                    <p>
+                        Imagine the entire observable universe compressed to smaller than a single proton. 
+                        The temperature was approximately 10³² Kelvin—beyond any temperature that will ever exist again.
+                    </p>
+                </div>
+                
+                <div class="era-facts reveal reveal-delay-2">
+                    <div class="fact-item">
+                        <div class="fact-label">Temperature</div>
+                        <div class="fact-value">10³² K</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-label">Size of Universe</div>
+                        <div class="fact-value">Smaller than a proton</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-label">Duration</div>
+                        <div class="fact-value">10⁻⁴³ seconds</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-label">Forces Unified</div>
+                        <div class="fact-value">All Four</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="event-cards reveal reveal-delay-3">
+                <div class="event-card">
+                    <div class="event-time">t = 10⁻⁴³ seconds</div>
+                    <h4 class="event-title">Gravity Separates</h4>
+                    <p class="event-description">
+                        Gravity peels away from the unified force, becoming its own distinct interaction. 
+                        This is the first moment our current physics can potentially describe.
+                    </p>
+                </div>
+                <div class="event-card">
+                    <div class="event-time">t = 10⁻³⁶ seconds</div>
+                    <h4 class="event-title">The Grand Unified Epoch</h4>
+                    <p class="event-description">
+                        The strong nuclear force separates from the electroweak force. The universe undergoes 
+                        exponential expansion—inflation begins.
+                    </p>
+                </div>
+                <div class="event-card">
+                    <div class="event-time">t = 10⁻³² seconds</div>
+                    <h4 class="event-title">Inflation Ends</h4>
+                    <p class="event-description">
+                        The universe expands from smaller than a proton to larger than the observable universe 
+                        in a fraction of a second. Random quantum fluctuations become the seeds of galaxies.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transition -->
+    <section class="era-transition">
+        <div class="transition-text reveal">
+            <em>The universe has grown from the size of a proton to larger than the visible cosmos in less time than it takes light to cross a hydrogen atom.</em>
+        </div>
+    </section>
+
+    <!-- Primordial Era -->
+    <section class="era-section primordial-era" id="primordial">
+        <div class="era-content">
+            <span class="era-number">02</span>
+            <div class="era-header reveal">
+                <span class="era-badge">10⁻³² to 10¹² seconds</span>
+                <h2 class="era-title">The Primordial Era</h2>
+                <p class="era-subtitle">From pure energy to the first matter</p>
+                <p class="era-timeline">10⁻³² seconds to ~380,000 years</p>
+            </div>
+            
+            <div class="era-body">
+                <div class="era-description reveal reveal-delay-1">
+                    <p>
+                        After inflation, the universe was a seething hot soup of quarks, gluons, and leptons—
+                        the <strong>quark-gluon plasma</strong>. This was denser than anything that exists today. 
+                        A teaspoon of this material would weigh more than Mount Everest.
+                    </p>
+                    <p>
+                        As things cooled, quarks combined to form protons and neutrons. Then, for about 20 minutes, 
+                        the entire universe conducted nuclear fusion—creating the first atomic nuclei: hydrogen, helium, 
+                        and traces of lithium. This is called <strong>Big Bang nucleosynthesis</strong>.
+                    </p>
+                    <p>
+                        For the next 380,000 years, the universe was opaque. Photons bounced endlessly off charged particles, 
+                        unable to travel freely. Then, suddenly, electrons joined nuclei to form neutral atoms, 
+                        and light was finally free to stream across the cosmos.
+                    </p>
+                </div>
+                
+                <div class="era-facts reveal reveal-delay-2">
+                    <div class="fact-item">
+                        <div class="fact-label">Temperature at Nucleosynthesis</div>
+                        <div class="fact-value">~10⁹ K</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-label">Hydrogen/Helium Ratio</div>
+                        <div class="fact-value">75% / 25%</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-label">Universe Became Transparent</div>
+                        <div class="fact-value">380,000 years</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-label">CMB Temperature Today</div>
+                        <div class="fact-value">2.725 K</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="event-cards reveal reveal-delay-3">
+                <div class="event-card">
+                    <div class="event-time">t = 10⁻¹² seconds</div>
+                    <h4 class="event-title">Electroweak Separation</h4>
+                    <p class="event-description">
+                        The electromagnetic and weak forces separate. Particles gain mass through the Higgs mechanism. 
+                        Quarks, electrons, and neutrinos are born.
+                    </p>
+                </div>
+                <div class="event-card">
+                    <div class="event-time">t = 10⁻⁶ to 10⁻³ seconds</div>
+                    <h4 class="event-title">Quark Epoch</h4>
+                    <p class="event-description">
+                        Quarks and gluons exist freely in a plasma state. The universe is incredibly dense 
+                        and hot, like the core of a neutron star but hotter.
+                    </p>
+                </div>
+                <div class="event-card">
+                    <div class="event-time">t = 1 second to 3 minutes</div>
+                    <h4 class="event-title">Big Bang Nucleosynthesis</h4>
+                    <p class="event-description">
+                        Protons and neutrons fuse to form deuterium, helium-4, and trace amounts of lithium. 
+                        This primordial ratio still defines the cosmos today.
+                    </p>
+                </div>
+                <div class="event-card">
+                    <div class="event-time">380,000 years</div>
+                    <h4 class="event-title">Recombination & CMB</h4>
+                    <p class="event-description">
+                        Electrons combine with nuclei to form neutral atoms. Photons finally escape, 
+                        creating the Cosmic Microwave Background—the afterglow we still detect today.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transition -->
+    <section class="era-transition">
+        <div class="transition-text reveal">
+            <em>The first light in the universe has traveled for 13.8 billion years. When you look at the CMB, you are seeing the universe as it was when it was just 380,000 years old—a baby, in cosmic terms.</em>
+        </div>
+    </section>
+
+    <!-- Stelliferous Era -->
+    <section class="era-section stelliferous-era" id="stelliferous">
+        <div class="era-content">
+            <span class="era-number">03</span>
+            <div class="era-header reveal">
+                <span class="era-badge">~1 million to 10¹⁴ years</span>
+                <h2 class="era-title">The Stelliferous Era</h2>
+                <p class="era-subtitle">The age of stars, galaxies, and you</p>
+                <p class="era-timeline">From the first star to the last red dwarf</p>
+            </div>
+
+            <div class="star-count reveal">
+                200-400 Billion
+                <span>Stars in the Milky Way</span>
+            </div>
+            
+            <div class="era-body">
+                <div class="era-description reveal reveal-delay-1">
+                    <p>
+                        This is <strong>our era</strong>—the universe as we know it. After the cosmic dark ages ended 
+                        with the first generation of stars, galaxies formed and the universe took on the structure we observe today. 
+                        Gravity sculpted clouds of hydrogen and helium into stars, completing the transformation from 
+                        pure energy to matter.
+                    </p>
+                    <p>
+                        Stars are the universe's great laboratories. Inside their cores, lighter elements fuse into heavier ones—
+                        hydrogen becomes helium, then carbon, oxygen, and eventually iron. When massive stars die, they 
+                        explode as supernovae, seeding the cosmos with the elements that form planets, oceans, and living beings.
+                    </p>
+                    <p>
+                        You are made of atoms forged inside stars that died billions of years ago. Every calcium atom in your bones, 
+                        every iron atom in your blood, every oxygen atom you breathe—was created in the heart of a dying star.
+                    </p>
+                </div>
+                
+                <div class="era-facts reveal reveal-delay-2">
+                    <div class="fact-item">
+                        <div class="fact-label">First Stars Formed</div>
+                        <div class="fact-value">~200 million years</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-label">Observable Universe Stars</div>
+                        <div class="fact-value">~10²²</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-label">Solar Mass Stars Live</div>
+                        <div class="fact-value">~10 billion years</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-label">Universe Age</div>
+                        <div class="fact-value">13.8 billion years</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="comparison-grid reveal reveal-delay-3">
+                <div class="comparison-card">
+                    <div class="comparison-value">0</div>
+                    <div class="comparison-label">First-generation stars (hypothetical)</div>
+                </div>
+                <div class="comparison-card">
+                    <div class="comparison-value">4.6B</div>
+                    <div class="comparison-label">Sun formed (years ago)</div>
+                </div>
+                <div class="comparison-card">
+                    <div class="comparison-value">4.54B</div>
+                    <div class="comparison-label">Earth formed (years ago)</div>
+                </div>
+                <div class="comparison-card">
+                    <div class="comparison-value">3.5B</div>
+                    <div class="comparison-label">First life on Earth (years ago)</div>
+                </div>
+            </div>
+
+            <div class="event-cards reveal reveal-delay-4">
+                <div class="event-card">
+                    <div class="event-time">~200 million years</div>
+                    <h4 class="event-title">First Stars Ignite</h4>
+                    <p class="event-description">
+                        The first true stars—massive, hot, and short-lived—begin nuclear fusion. 
+                        They produce heavy elements and eventually explode as supernovae.
+                    </p>
+                </div>
+                <div class="event-card">
+                    <div class="event-time">~500 million years</div>
+                    <h4 class="event-title">First Galaxies Form</h4>
+                    <p class="event-description">
+                        Gravity pulls stars together into the first galaxies. These early galaxies are 
+                        smaller and more irregular than today's grand spirals.
+                    </p>
+                </div>
+                <div class="event-card">
+                    <div class="event-time">9.2 billion years</div>
+                    <h4 class="event-title">Our Sun is Born</h4>
+                    <p class="event-description">
+                        A cloud of gas and dust collapses, igniting nuclear fusion. The remaining 
+                        material forms planets—including Earth, 30 million years later.
+                    </p>
+                </div>
+                <div class="event-card">
+                    <div class="event-time">13.8 billion years</div>
+                    <h4 class="event-title">Now</h4>
+                    <p class="event-description">
+                        You are reading this. Stars continue to form and die. The universe still has 
+                        about 100 trillion years of star formation ahead—but not much longer.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transition -->
+    <section class="era-transition">
+        <div class="transition-text reveal">
+            <em>In about 5 billion years, the Sun will exhaust its hydrogen fuel, swell into a red giant, and likely engulf Earth. But don't worry—by then, humanity may have spread to a thousand worlds.</em>
+        </div>
+    </section>
+
+    <!-- Degenerate Era -->
+    <section class="era-section degenerate-era" id="degenerate">
+        <div class="era-content">
+            <span class="era-number">04</span>
+            <div class="era-header reveal">
+                <span class="era-badge">10¹⁴ to 10⁴⁰ years</span>
+                <h2 class="era-title">The Degenerate Era</h2>
+                <p class="era-subtitle">When dead stars outnumber the living</p>
+                <p class="era-timeline">10 trillion to 10 duodecillion years</p>
+            </div>
+
+            <div class="blackhole-visual reveal">
+                <div class="blackhole-ring"></div>
+                <div class="blackhole-ring"></div>
+                <div class="blackhole-ring"></div>
+                <div class="blackhole-core"></div>
+            </div>
+            
+            <div class="era-body">
+                <div class="era-description reveal reveal-delay-1">
+                    <p>
+                        The universe grows cold and dark. Star formation has ceased, and the remaining objects—
+                        white dwarfs, neutron stars, and black holes—are the remnants of a glorious past. 
+                        These <strong>degenerate stellar remnants</strong> slowly cool, rotate, and decay.
+                    </p>
+                    <p>
+                        Brown dwarfs—the failed stars—slowly accumulate hydrogen but never reach the mass 
+                        needed for sustained fusion. Occasionally, two white dwarfs merge, briefly rekindling 
+                        nuclear fusion in a Type Ia supernova. But these events become rarer with each passing eon.
+                    </p>
+                    <p>
+                        Black holes dominate this era. They are the only significant energy sources remaining. 
+                        As they slowly devour stray matter, they grow. But they too face an eventual end—Hawking radiation 
+                        will cause even the largest black holes to evaporate over incomprehensible timescales.
+                    </p>
+                </div>
+                
+                <div class="era-facts reveal reveal-delay-2">
+                    <div class="fact-item">
+                        <div class="fact-label">Star Formation Ends</div>
+                        <div class="fact-value">~10¹⁴ years</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-label">Last Red Dwarf Dies</div>
+                        <div class="fact-value">~10¹⁴ years</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-label">Supermassive Black Hole Evaporates</div>
+                        <div class="fact-value">~10¹⁰⁰ years</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-label">Black Hole Dominance</div>
+                        <div class="fact-value">10⁴⁰ to 10¹⁰⁰ years</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="event-cards reveal reveal-delay-3">
+                <div class="event-card">
+                    <div class="event-time">10¹⁴ years</div>
+                    <h4 class="event-title">Star Formation Ceases</h4>
+                    <p class="event-description">
+                        The interstellar medium is exhausted. No new stars can form. The last red 
+                        dwarfs—the longest-lived stars—begin their slow fade to darkness.
+                    </p>
+                </div>
+                <div class="event-card">
+                    <div class="event-time">10¹⁵ years</div>
+                    <h4 class="event-title">Planets Drift Away</h4>
+                    <p class="event-description">
+                        Gravitational interactions eject most planets from their star systems. 
+                        Rogue planets, untethered to any star, drift through the frozen darkness.
+                    </p>
+                </div>
+                <div class="event-card">
+                    <div class="event-time">10²⁰ years</div>
+                    <h4 class="event-title">Galaxies Disperse</h4>
+                    <p class="event-description">
+                        Over time, gravitational interactions unbind star clusters and eventually 
+                        entire galaxies. Stars scatter like dandelion seeds across the void.
+                    </p>
+                </div>
+                <div class="event-card">
+                    <div class="event-time">10⁴⁰ years</div>
+                    <h4 class="event-title">Black Holes Prevail</h4>
+                    <p class="event-description">
+                        All normal matter has decayed or been consumed. Only black holes and 
+                        scattered subatomic particles remain—the degenerate era ends.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transition -->
+    <section class="era-transition">
+        <div class="transition-text reveal">
+            <em>At the end of the Degenerate Era, a supermassive black hole with the mass of a galaxy will still contain less mass than a single star does today. This is the price of entropy.</em>
+        </div>
+    </section>
+
+    <!-- Dark Era -->
+    <section class="era-section dark-era" id="dark">
+        <div class="void-visual"></div>
+        <div class="era-content">
+            <span class="era-number">05</span>
+            <div class="era-header reveal">
+                <span class="era-badge">10⁴⁰+ years</span>
+                <h2 class="era-title">The Dark Era</h2>
+                <p class="era-subtitle">When nothing remains but light and silence</p>
+                <p class="era-timeline">10 duodecillion years to... forever?</p>
+            </div>
+            
+            <div class="era-body">
+                <div class="era-description reveal reveal-delay-1">
+                    <p>
+                        The universe enters its final state. Black holes themselves evaporate away through 
+                        <strong>Hawking radiation</strong>—a quantum effect where particles slowly leak from 
+                        the event horizon. This process is extraordinarily slow: a solar-mass black hole takes 
+                        about 10⁶⁷ years to evaporate. Supermassive black holes last longer—up to 10¹⁰⁰ years.
+                    </p>
+                    <p>
+                        When the last black hole evaporates, the universe reaches maximum entropy. 
+                        Temperature approaches absolute zero. No energy gradients exist to drive processes. 
+                        This state is called the <strong>heat death</strong>—not because of heat, but because 
+                        all energy has become uniformly distributed.
+                    </p>
+                    <p>
+                        In this void, protons—the building blocks of all normal matter—may eventually decay. 
+                        Even if they don't, they become so widely separated by the universe's expansion that 
+                        interactions become statistically impossible. Nothing happens. Forever.
+                    </p>
+                </div>
+                
+                <div class="era-facts reveal reveal-delay-2">
+                    <div class="fact-item">
+                        <div class="fact-label">Last Black Holes Evaporate</div>
+                        <div class="fact-value">10⁴⁰ to 10¹⁰⁰ years</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-label">Proton Lifetime (if decaying)</div>
+                        <div class="fact-value">10⁴⁰+ years</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-label">Final Temperature</div>
+                        <div class="fact-value">~0 K</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-label">Entropy State</div>
+                        <div class="fact-value">Maximum</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="event-cards reveal reveal-delay-3">
+                <div class="event-card">
+                    <div class="event-time">10⁴⁰ years</div>
+                    <h4 class="event-title">The Photon Age Begins</h4>
+                    <p class="event-description">
+                        All black holes have evaporated. The universe contains only a thin soup of 
+                        photons, neutrinos, electrons, and positrons—each separated by distances 
+                        measured in light-years.
+                    </p>
+                </div>
+                <div class="event-card">
+                    <div class="event-time">10¹⁰⁰ years</div>
+                    <h4 class="event-title">Maximum Entropy</h4>
+                    <p class="event-description">
+                        All energy is uniformly distributed. No thermodynamic free energy remains. 
+                        The universe has reached thermal equilibrium—heat death in its truest sense.
+                    </p>
+                </div>
+                <div class="event-card">
+                    <div class="event-time">10¹⁰⁰⁰ years (or never)</div>
+                    <h4 class="event-title">Quantum Fluctuations</h4>
+                    <p class="event-description">
+                        Given infinite time, quantum mechanics permits improbable events. 
+                        Through tunneling, a new universe might spontaneously emerge—or 
+                        not. The universe may simply persist, eternal and empty.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Future Speculations -->
+    <section class="era-section" style="min-height: auto; padding: 6rem 3rem; background: rgba(255,215,0,0.02);">
+        <div class="era-content">
+            <div class="era-header reveal">
+                <span class="era-badge" style="background: rgba(157,78,221,0.2); color: var(--degenerate-purple);">Beyond Prediction</span>
+                <h2 class="era-title">What Comes Next?</h2>
+                <p class="era-subtitle">Where physics becomes philosophy</p>
+            </div>
+
+            <div class="era-body">
+                <div class="era-description reveal reveal-delay-1">
+                    <p>
+                        The fate of the universe depends on physics we don't yet fully understand. 
+                        The true theory of quantum gravity may reveal possibilities we've never considered. 
+                        Some theories suggest the universe might cycle, beginning anew after reaching maximum entropy. 
+                        Others propose an infinite "multiverse" where new universes bud from old ones.
+                    </p>
+                    <p>
+                        String theory suggests 10⁵⁰⁰ possible vacuum states, each representing a different universe 
+                        with different physical constants. We may inhabit one of the rare configurations 
+                        that allows for stars, planets, and life.
+                    </p>
+                    <p>
+                        Perhaps the most humbling realization: the conditions that allow "interesting" physics—stars, 
+                        chemistry, life—are temporary. The universe is not designed for permanence. It is designed 
+                        to change, to evolve, and eventually to quiet into eternal stillness.
+                    </p>
+                </div>
+
+                <div class="era-facts reveal reveal-delay-2">
+                    <div class="fact-item">
+                        <div class="fact-label">Observable Universe Diameter</div>
+                        <div class="fact-value">93 billion ly</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-label">Total Atoms in You</div>
+                        <div class="fact-value">~10²⁸</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-label">Atoms in Universe</div>
+                        <div class="fact-value">~10⁸⁰</div>
+                    </div>
+                    <div class="fact-item">
+                        <div class="fact-label">Your Cosmic Significance</div>
+                        <div class="fact-value">Made of starstuff</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p class="footer-text">
+            "We are a way for the cosmos to know itself." — Carl Sagan
+        </p>
+        <p class="footer-note">
+            This timeline is based on current cosmological understanding, which may evolve as our knowledge of the universe deepens.
+        </p>
+    </footer>
+
+    <script>
+        // Particle System
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationId;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedY = Math.random() * 0.2 + 0.05;
+                this.speedX = (Math.random() - 0.5) * 0.1;
+                this.opacity = Math.random() * 0.5 + 0.2;
+                this.twinkle = Math.random() * 0.02;
+                this.twinkleDir = 1;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.y > canvas.height) {
+                    this.y = 0;
+                    this.x = Math.random() * canvas.width;
+                }
+
+                this.opacity += this.twinkle * this.twinkleDir;
+                if (this.opacity > 0.7 || this.opacity < 0.2) {
+                    this.twinkleDir *= -1;
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const particleCount = Math.min(200, Math.floor((canvas.width * canvas.height) / 10000));
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            animationId = requestAnimationFrame(animateParticles);
+        }
+
+        // Scroll Progress
+        function updateScrollProgress() {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = (scrollTop / docHeight) * 100;
+            document.getElementById('scrollProgress').style.width = `${progress}%`;
+        }
+
+        // Time Display
+        function updateTimeDisplay() {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = scrollTop / docHeight;
+
+            let timeText;
+            if (scrollPercent < 0.05) {
+                timeText = "13.8 Billion Years Ago (Now)";
+            } else if (scrollPercent < 0.15) {
+                timeText = "10⁻³² Seconds (Inflation)";
+            } else if (scrollPercent < 0.3) {
+                timeText = "10⁻¹² Seconds (Quark Epoch)";
+            } else if (scrollPercent < 0.45) {
+                timeText = "380,000 Years (First Light)";
+            } else if (scrollPercent < 0.6) {
+                timeText = "200 Million Years (First Stars)";
+            } else if (scrollPercent < 0.75) {
+                timeText = "13.8 Billion Years (Present)";
+            } else if (scrollPercent < 0.85) {
+                timeText = "10¹⁴ Years (Stars End)";
+            } else if (scrollPercent < 0.92) {
+                timeText = "10⁴⁰ Years (Black Holes)";
+            } else {
+                timeText = "10¹⁰⁰+ Years (Heat Death)";
+            }
+
+            document.getElementById('currentTime').textContent = timeText;
+        }
+
+        // Active Era Marker
+        function updateActiveEra() {
+            const sections = document.querySelectorAll('section[id]');
+            const scrollPos = window.scrollY + window.innerHeight / 2;
+            const markers = document.querySelectorAll('.time-marker');
+
+            sections.forEach(section => {
+                const top = section.offsetTop;
+                const height = section.offsetHeight;
+                const id = section.getAttribute('id');
+
+                if (scrollPos >= top && scrollPos < top + height) {
+                    markers.forEach(marker => {
+                        marker.classList.remove('active');
+                        if (marker.dataset.era === id) {
+                            marker.classList.add('active');
+                        }
+                    });
+                }
+            });
+        }
+
+        // Scroll Reveal
+        function revealOnScroll() {
+            const reveals = document.querySelectorAll('.reveal');
+            reveals.forEach(el => {
+                const windowHeight = window.innerHeight;
+                const elementTop = el.getBoundingClientRect().top;
+                const revealPoint = 150;
+
+                if (elementTop < windowHeight - revealPoint) {
+                    el.classList.add('visible');
+                }
+            });
+        }
+
+        // Navigation Background
+        function updateNavBackground() {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 100) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        }
+
+        // Smooth Scroll for Markers
+        document.querySelectorAll('.time-marker').forEach(marker => {
+            marker.addEventListener('click', () => {
+                const era = marker.dataset.era;
+                const section = document.getElementById(era);
+                if (section) {
+                    section.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Parallax Effect
+        function parallaxEffect() {
+            const scrolled = window.scrollY;
+            const visualElements = document.querySelectorAll('.planck-visual, .blackhole-visual');
+            visualElements.forEach(el => {
+                const speed = 0.3;
+                const yPos = -(scrolled * speed);
+                el.style.transform = `translateY(${yPos}px)`;
+            });
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            initParticles();
+            animateParticles();
+            revealOnScroll();
+        });
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initParticles();
+        });
+
+        window.addEventListener('scroll', () => {
+            updateScrollProgress();
+            updateTimeDisplay();
+            updateActiveEra();
+            updateNavBackground();
+            revealOnScroll();
+            parallaxEffect();
+        });
+
+        // Initial calls
+        updateScrollProgress();
+        updateTimeDisplay();
+    </script>
+</body>
+</html>
